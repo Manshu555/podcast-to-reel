@@ -1,0 +1,74 @@
+[project]
+name = "landscape-to-reel"
+version = "0.1.0"
+description = "Local AI content-repurposing engine: long-form video -> many vertical short-form clips."
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+license = { text = "MIT" }
+
+# Core runtime deps (lightweight — installable without the GPU stack).
+dependencies = [
+    "typer>=0.12",
+    "pydantic>=2.7",
+    "pydantic-settings>=2.3",
+    "python-dotenv>=1.0",
+    "rich>=13.7",
+    "ffmpeg-python>=0.2",
+    "numpy>=1.26,<2.1",
+    "litellm>=1.40",
+    "fastapi>=0.111",
+    "uvicorn[standard]>=0.30",
+    "jinja2>=3.1",
+    "python-multipart>=0.0.9",
+    "sse-starlette>=2.1",
+    "scikit-learn>=1.5",
+    "pandas>=2.2",
+]
+
+[project.optional-dependencies]
+# Heavy GPU/ML stack — `uv sync --extra ml` (multi-GB download).
+ml = [
+    "torch>=2.3",
+    "torchaudio>=2.3",
+    "faster-whisper>=1.0",
+    "ctranslate2>=4.3",
+    "pyannote.audio>=3.3",
+    "insightface>=0.7.3",
+    "onnxruntime-gpu>=1.18",
+    "opencv-python>=4.10",
+    "scenedetect[opencv]>=0.6.4",
+]
+# WhisperX is dependency-heavy and version-sensitive; keep it isolated.
+align = [
+    "whisperx>=3.1",
+]
+dev = [
+    "pytest>=8.2",
+    "ruff>=0.5",
+]
+
+[project.scripts]
+ltr = "ltr.cli:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ltr"]
+
+# --- PyTorch CUDA wheels (Windows + RTX 4060) -------------------------------
+# torch/torchaudio are pulled from the CUDA 12.4 index, not PyPI.
+[[tool.uv.index]]
+name = "pytorch-cu124"
+url = "https://download.pytorch.org/whl/cu124"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu124" }
+torchaudio = { index = "pytorch-cu124" }
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src"]
