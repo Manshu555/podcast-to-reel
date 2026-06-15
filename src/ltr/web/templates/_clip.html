@@ -1,0 +1,29 @@
+<div class="card" id="clip-{{ c.id }}">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+    <span class="badge">{{ "%.0f"|format(c.score * 100) }} · {{ c.clip_type }}</span>
+    {% if c.status != 'candidate' %}<span class="badge {{ c.status }}">{{ c.status }}</span>{% endif %}
+  </div>
+
+  {% if c.media_url %}
+    <video controls preload="metadata" {% if c.thumb_url %}poster="{{ c.thumb_url }}"{% endif %}>
+      <source src="{{ c.media_url }}" type="video/mp4">
+    </video>
+  {% else %}
+    <div class="muted" style="aspect-ratio:9/16; display:flex; align-items:center; justify-content:center;
+         border:1px dashed #2a2a2a; border-radius:8px;">render pending / failed</div>
+  {% endif %}
+
+  <input type="text" value="{{ c.title }}" style="margin:10px 0 6px;"
+         onchange="saveTitle('{{ c.id }}', this.value)">
+  <p class="muted" style="margin:4px 0;">{{ c.hook }}</p>
+  <p class="muted" style="margin:4px 0; font-size:12px;">
+    {{ "%.1f"|format(c.start) }}s–{{ "%.1f"|format(c.end) }}s · {{ c.hashtags | join(" ") }}
+  </p>
+
+  <div style="display:flex; gap:8px; margin-top:10px;">
+    <button class="btn" hx-post="/clips/{{ c.id }}/keep"
+            hx-target="#clip-{{ c.id }}" hx-swap="outerHTML">Keep</button>
+    <button class="btn danger" hx-post="/clips/{{ c.id }}/reject"
+            hx-target="#clip-{{ c.id }}" hx-swap="outerHTML">Reject</button>
+  </div>
+</div>

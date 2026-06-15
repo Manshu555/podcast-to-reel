@@ -12,8 +12,22 @@ See **[approach.md](approach.md)** for the full design.
 
 ## Status
 
-🚧 Early scaffold (M0). The pipeline modules are stubs being filled in milestone by milestone — see
-the roadmap in [approach.md](approach.md#10-implementation-roadmap-vertical-slice-first).
+🟡 **Full pipeline implemented end-to-end, but not yet run/verified** (the environment hasn't been
+installed). The code is written correct-by-inspection; the first real run happens on your machine.
+
+Implemented:
+- **ASR** (faster-whisper, word timestamps) → **diarization** (pyannote, graceful) → transcript assembly
+- **Moment selection** (LLM map→reduce via LiteLLM) + **copywriting** (title/hook/description/hashtags)
+- **Reframe**: frame sampling, face detect+track (InsightFace + IoU tracker), **active-speaker
+  detection** (lip-motion × audio-energy stand-in for fast-asd/LR-ASD), smoothed 9:16 crop pan
+- **Render**: FFmpeg cut + moving crop (`sendcmd`) + burned animated captions + NVENC + thumbnails
+- **Scoring**: heuristic + scikit-learn ranker that learns from your keep/reject feedback
+- **Local web app** (FastAPI + HTMX): upload → live SSE progress → review/keep/reject/edit → retrain
+- **Storage**: SQLite (jobs/clips/feedback/metrics/features) + per-job `metadata.json`
+
+The active-speaker model and a couple of FFmpeg/landmark details are the most likely to need a tweak
+on first run — they're isolated behind small modules. Roadmap & rationale in
+[approach.md](approach.md#10-implementation-roadmap-vertical-slice-first).
 
 ## Prerequisites
 

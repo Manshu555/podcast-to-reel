@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% set job_id = job.id %}
+{% block content %}
+  <div style="display:flex; align-items:center; gap:14px; margin-bottom:8px;">
+    <h2 style="margin:0;">Job {{ job.id }}</h2>
+    <span id="status-badge" class="badge {{ job.status }}">{{ job.status }}</span>
+    <span id="status-detail" class="muted"></span>
+  </div>
+  <p class="muted">{{ job.source_path }}</p>
+
+  {% if job.status not in ['done', 'error'] %}
+  <div class="card" id="progress" style="margin: 16px 0;">
+    <b>Processing…</b> <span class="muted">this page updates live; clips appear when ready.</span>
+  </div>
+  {% endif %}
+
+  <div style="display:flex; gap:10px; margin: 14px 0;">
+    <button class="btn secondary" hx-post="/retrain" hx-swap="none"
+            title="Retrain the ranker from your keep/reject feedback">Retrain ranker</button>
+  </div>
+
+  <div class="grid" id="clips">
+    {% for c in clips %}{% include "_clip.html" %}{% endfor %}
+  </div>
+
+  <script>
+    const es = new EventSource("/jobs/{{ job.id }}/events");
+    es.addEventListener("status", (e) => {
+      const d = JSON.parse(e.data);
+      const badge = document.getElementById("status-badge");
+      badge.textContent = d.status;
+      badge.className = "badge " + d.status;
+      document.getElementById("status-detail").textContent = d.detail || "";
+      if (d.status === "done" || d.status === "error") {
+        es.close();
+        setTimeout(() => location.reload(), 800);
+      }
+    });
+  </script>
+{% endblock %}
