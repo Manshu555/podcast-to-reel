@@ -2,6 +2,14 @@
 
 > **One line:** Upload one long-form video → automatically get many platform-ready vertical short-form clips, each with an active-speaker reframe, animated captions, an LLM-written hook/title/hashtags, and a predicted performance score. Runs almost entirely **locally** on a single RTX 4060 machine.
 
+> **Implementation status (2026-06-15):** The entire pipeline described below is **code-complete and
+> pushed** to `github.com/Manshu555/podcast-to-reel`, but **not yet run or verified** — the environment
+> has not been installed yet. The code is correct-by-inspection; the first real run happens on the target
+> machine. The active-speaker model (`reframe/asd.py` — a lip-motion × audio-energy stand-in for
+> fast-asd / LR-ASD), the FFmpeg `sendcmd` crop-pan in `render.py`, and the mouth-landmark indices in
+> `reframe/faces.py` are the spots most likely to need a first-run tweak; each is isolated behind one
+> small module.
+
 ---
 
 ## 1. Purpose & Scope
@@ -239,6 +247,8 @@ All local. No platform APIs, OAuth, or rate limits in v1. (A later phase could a
 ---
 
 ## 10. Implementation Roadmap (vertical-slice first)
+
+> **All milestones below are code-complete and committed** (M1–M7), pending a first run to verify.
 
 | Milestone | Outcome (each independently runnable) |
 |---|---|
